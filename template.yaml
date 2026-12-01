@@ -592,7 +592,7 @@ Resources:
           ZoneAwarenessEnabled: true
           ZoneAwarenessConfig:
             AvailabilityZoneCount: 3
-      EngineVersion: "OpenSearch_3.5"
+      EngineVersion: "OpenSearch_3.9"
       EBSOptions:
         EBSEnabled: true
         VolumeSize: 50
