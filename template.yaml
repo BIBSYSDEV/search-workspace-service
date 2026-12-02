@@ -191,14 +191,6 @@ Resources:
                   - es:ESHttpGet
                   - es:ESHttpHead
                 Resource: !Sub "arn:aws:es:${AWS::Region}:${AWS::AccountId}:domain/*"
-        - PolicyName: invokeLambda
-          PolicyDocument:
-            Version: 2012-10-17
-            Statement:
-              - Effect: Allow
-                Action:
-                  - lambda:InvokeFunction
-                Resource: "*"
 
   SWSCognitoRole:
     Type: AWS::IAM::Role
@@ -223,14 +215,6 @@ Resources:
                   - logs:CreateLogStream
                   - logs:PutLogEvents
                 Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:*:*"
-        - PolicyName: invokeLambda
-          PolicyDocument:
-            Version: 2012-10-17
-            Statement:
-              - Effect: Allow
-                Action:
-                  - lambda:InvokeFunction
-                Resource: "*"
         - PolicyName: cognitoCreateScopeAndClient
           PolicyDocument:
             Version: 2012-10-17
@@ -281,13 +265,12 @@ Resources:
                   - es:ESHttpGet
                   - es:ESHttpHead
                 Resource: !Sub "arn:aws:es:${AWS::Region}:${AWS::AccountId}:domain/*"
-        - PolicyName: invokeLambda
+        - PolicyName: passRole
           PolicyDocument:
             Version: 2012-10-17
             Statement:
               - Effect: Allow
                 Action:
-                  - lambda:InvokeFunction
                   - iam:PassRole
                 Resource: "*"
         - PolicyName: snapshotS3Repo
