@@ -175,10 +175,12 @@ Resources:
             Statement:
               - Effect: Allow
                 Action:
-                  - logs:CreateLogGroup
                   - logs:CreateLogStream
                   - logs:PutLogEvents
-                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:*:*"
+                Resource:
+                  - !GetAtt IndexHandlerLogGroup.Arn
+                  - !GetAtt WorkspaceHandlerLogGroup.Arn
+                  - !GetAtt ClusterSettingsHandlerLogGroup.Arn
         - PolicyName: allOpenSearch
           PolicyDocument:
             Version: 2012-10-17
@@ -190,7 +192,7 @@ Resources:
                   - es:ESHttpPut
                   - es:ESHttpGet
                   - es:ESHttpHead
-                Resource: !Sub "arn:aws:es:${AWS::Region}:${AWS::AccountId}:domain/*"
+                Resource: !Sub "${SWSOpenSearch.Arn}/*"
 
   SWSCognitoRole:
     Type: AWS::IAM::Role
@@ -211,10 +213,9 @@ Resources:
             Statement:
               - Effect: Allow
                 Action:
-                  - logs:CreateLogGroup
                   - logs:CreateLogStream
                   - logs:PutLogEvents
-                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:*:*"
+                Resource: !GetAtt CognitoHandlerLogGroup.Arn
         - PolicyName: cognitoCreateScopeAndClient
           PolicyDocument:
             Version: 2012-10-17
@@ -223,12 +224,10 @@ Resources:
                 Action:
                   - cognito-idp:ListResourceServers
                   - cognito-idp:UpdateResourceServer
-                  - cognito-idp:CreateUserPool
-                  - cognito-idp:ListUserPools
                   - cognito-idp:CreateUserPoolClient
                   - cognito-idp:DescribeUserPoolClient
                   - cognito-idp:ListUserPoolClients
-                Resource: "*"
+                Resource: !GetAtt UserPool.Arn
 
   SWSSnapshotRepoRole:
     Type: AWS::IAM::Role
@@ -249,10 +248,13 @@ Resources:
             Statement:
               - Effect: Allow
                 Action:
-                  - logs:CreateLogGroup
                   - logs:CreateLogStream
                   - logs:PutLogEvents
-                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:*:*"
+                Resource:
+                  - !GetAtt SnapshotRegisterRepoHandlerLogGroup.Arn
+                  - !GetAtt SnapshotTakingHandlerLogGroup.Arn
+                  - !GetAtt SnapshotRoutineDeletionHandlerLogGroup.Arn
+                  - !GetAtt SnapshotRestorationHandlerLogGroup.Arn
         - PolicyName: allOpenSearch
           PolicyDocument:
             Version: 2012-10-17
@@ -264,7 +266,7 @@ Resources:
                   - es:ESHttpPut
                   - es:ESHttpGet
                   - es:ESHttpHead
-                Resource: !Sub "arn:aws:es:${AWS::Region}:${AWS::AccountId}:domain/*"
+                Resource: !Sub "${SWSOpenSearch.Arn}/*"
         - PolicyName: passSnapshotRole
           PolicyDocument:
             Version: 2012-10-17
@@ -419,6 +421,7 @@ Resources:
         LogGroup: !Ref CognitoHandlerLogGroup
       Environment:
         Variables:
+          USER_POOL_ID: !Ref UserPool
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
