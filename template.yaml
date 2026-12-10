@@ -320,9 +320,6 @@ Resources:
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
-      Policies:
-        - AWSLambdaBasicExecutionRole
-        - AWSLambda_ReadOnlyAccess
       Events:
         PutEvent:
           Type: Api
@@ -369,9 +366,6 @@ Resources:
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
-      Policies:
-        - AWSLambdaBasicExecutionRole
-        - AWSLambda_ReadOnlyAccess
       Events:
         GetEvent:
           Type: Api
@@ -395,9 +389,6 @@ Resources:
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
-      Policies:
-        - AWSLambdaBasicExecutionRole
-        - AWSLambda_ReadOnlyAccess
       Handler: no.sikt.sws.CognitoHandler::handleRequest
       Role: !GetAtt SWSCognitoRole.Arn
 
@@ -413,9 +404,6 @@ Resources:
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
-      Policies:
-        - AWSLambdaBasicExecutionRole
-        - AWSLambda_ReadOnlyAccess
       Handler: no.sikt.sws.SnapshotRegisterRepoHandler::handleRequest
       Role: !GetAtt SWSSnapshotRepoRole.Arn
 
@@ -431,9 +419,6 @@ Resources:
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
-      Policies:
-        - AWSLambdaBasicExecutionRole
-        - AWSLambda_ReadOnlyAccess
       Handler: no.sikt.sws.SnapshotTakingHandler::handleRequest
       Role: !GetAtt SWSSnapshotRepoRole.Arn
       Events:
@@ -454,9 +439,6 @@ Resources:
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
-      Policies:
-        - AWSLambdaBasicExecutionRole
-        - AWSLambda_ReadOnlyAccess
       Handler: no.sikt.sws.SnapshotRoutineDeletionHandler::handleRequest
       Role: !GetAtt SWSSnapshotRepoRole.Arn
       Events:
@@ -477,9 +459,6 @@ Resources:
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
-      Policies:
-        - AWSLambdaBasicExecutionRole
-        - AWSLambda_ReadOnlyAccess
       Handler: no.sikt.sws.SnapshotRestorationHandler::handleRequest
       Role: !GetAtt SWSSnapshotRepoRole.Arn
 
@@ -573,9 +552,6 @@ Resources:
           ALLOWED_ORIGIN: "*"
           OPENSEARCH_ENDPOINT_PROTOCOL: "https"
           OPENSEARCH_ENDPOINT_ADDRESS: !GetAtt SWSOpenSearch.DomainEndpoint
-      Policies:
-        - AWSLambdaBasicExecutionRole
-        - AWSLambda_ReadOnlyAccess
       Handler: no.sikt.sws.ClusterSettingsHandler::handleRequest
       Role: !GetAtt SWSLambdaTriggerRole.Arn
       Events:
