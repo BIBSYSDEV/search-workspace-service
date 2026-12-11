@@ -2,7 +2,6 @@ package no.sikt.sws;
 
 import static no.sikt.sws.constants.ApplicationConstants.BACKEND_SCOPE_RESOURCE_SERVER_NAME;
 import static no.sikt.sws.constants.ApplicationConstants.SCOPE_IDENTIFIER;
-import static no.sikt.sws.constants.ApplicationConstants.USER_POOL_NAME;
 import static software.amazon.awssdk.services.cognitoidentityprovider.model.ExplicitAuthFlowsType.ALLOW_ADMIN_USER_PASSWORD_AUTH;
 import static software.amazon.awssdk.services.cognitoidentityprovider.model.ExplicitAuthFlowsType.ALLOW_CUSTOM_AUTH;
 import static software.amazon.awssdk.services.cognitoidentityprovider.model.ExplicitAuthFlowsType.ALLOW_REFRESH_TOKEN_AUTH;
@@ -30,7 +29,6 @@ import software.amazon.awssdk.services.cognitoidentityprovider.model.CreateUserP
 import software.amazon.awssdk.services.cognitoidentityprovider.model.DescribeUserPoolClientRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.ListResourceServersRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.ListUserPoolClientsRequest;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.ListUserPoolsRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.ResourceServerScopeType;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.ResourceServerType;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.TokenValidityUnitsType;
@@ -47,9 +45,13 @@ public class CognitoHandler extends ApiGatewayHandler<CreateUserClientDto, Cogni
   private static final Logger LOGGER = LoggerFactory.getLogger(CognitoHandler.class);
 
   private static final String ALLOWED_NAME_REGEX = "^[a-zA-Z0-9]*$";
+  private static final String USER_POOL_ID_ENVIRONMENT_VARIABLE = "USER_POOL_ID";
+
+  private final String userPoolId;
 
   public CognitoHandler() {
     super(CreateUserClientDto.class, new Environment());
+    this.userPoolId = environment.readEnv(USER_POOL_ID_ENVIRONMENT_VARIABLE);
   }
 
   @Override
@@ -71,20 +73,18 @@ public class CognitoHandler extends ApiGatewayHandler<CreateUserClientDto, Cogni
           "Name contains illegal chars. Should only be letters and numbers");
     }
 
-    var userPoolId = getUserPoolId();
-
-    var serverIdentifier = getResourceServer(userPoolId);
+    var serverIdentifier = getResourceServer();
 
     var newScopeName = "workspace-" + input.name.toLowerCase(Locale.getDefault());
     var appClientName = "BackendApplication" + StringUtils.capitalize(input.name) + "Client";
 
-    createScope(userPoolId, serverIdentifier, newScopeName);
-    createAppClient(userPoolId, newScopeName, appClientName);
+    createScope(serverIdentifier, newScopeName);
+    createAppClient(newScopeName, appClientName);
 
-    return getClientCredentials(userPoolId, appClientName);
+    return getClientCredentials(appClientName);
   }
 
-  private CognitoCredentialsDto getClientCredentials(String userPoolId, String clientName) {
+  private CognitoCredentialsDto getClientCredentials(String clientName) {
     var listClientRequest =
         ListUserPoolClientsRequest.builder().maxResults(50).userPoolId(userPoolId).build();
 
@@ -110,7 +110,7 @@ public class CognitoHandler extends ApiGatewayHandler<CreateUserClientDto, Cogni
         clientDescription.clientId(), clientDescription.clientSecret());
   }
 
-  private void createAppClient(String userPoolId, String name, String appClientName) {
+  private void createAppClient(String name, String appClientName) {
 
     var tokenValidityUnitTypes =
         TokenValidityUnitsType.builder()
@@ -142,7 +142,7 @@ public class CognitoHandler extends ApiGatewayHandler<CreateUserClientDto, Cogni
     cognitoClient.createUserPoolClient(createUserPoolRequest);
   }
 
-  private void createScope(String userPoolId, ResourceServerType server, String scopeName) {
+  private void createScope(ResourceServerType server, String scopeName) {
 
     var scopes = new ArrayList<>(server.scopes());
 
@@ -167,7 +167,7 @@ public class CognitoHandler extends ApiGatewayHandler<CreateUserClientDto, Cogni
     cognitoClient.updateResourceServer(updateRequest);
   }
 
-  private ResourceServerType getResourceServer(String userPoolId) {
+  private ResourceServerType getResourceServer() {
     var listResourceServersRequest =
         ListResourceServersRequest.builder().userPoolId(userPoolId).maxResults(50).build();
     var resources = cognitoClient.listResourceServers(listResourceServersRequest);
@@ -180,18 +180,6 @@ public class CognitoHandler extends ApiGatewayHandler<CreateUserClientDto, Cogni
       throw new IllegalStateException("Should have a resource server.");
     }
     return server.get();
-  }
-
-  private String getUserPoolId() {
-    var userPool =
-        cognitoClient.listUserPools(ListUserPoolsRequest.builder().build()).userPools().stream()
-            .filter(up -> USER_POOL_NAME.equals(up.name()))
-            .findFirst();
-
-    if (userPool.isEmpty()) {
-      throw new IllegalStateException("No userpools were found.");
-    }
-    return userPool.get().id();
   }
 
   @Override
